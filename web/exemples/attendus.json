@@ -1,0 +1,72 @@
+[
+  {
+    "file": "01-pdf-textuel.pdf",
+    "case": "PDF textuel",
+    "ref": "F-101",
+    "ttcAttenduMAD": 600,
+    "controle": "Lecture directe du texte PDF"
+  },
+  {
+    "file": "02-pdf-scan.pdf",
+    "case": "PDF image",
+    "ref": "F-102",
+    "ttcAttenduMAD": 600,
+    "controle": "OCR navigateur"
+  },
+  {
+    "file": "03-photo-inclinee.jpg",
+    "case": "Photo inclinée",
+    "ref": "F-104",
+    "ttcAttenduMAD": 600,
+    "controle": "Redresser manuellement environ -4 degrés"
+  },
+  {
+    "file": "04-photo-ombre.jpg",
+    "case": "Photo avec ombre",
+    "ref": "F-105",
+    "ttcAttenduMAD": 600,
+    "controle": "Vérifier chaque champ OCR"
+  },
+  {
+    "file": "05-faible-contraste.jpg",
+    "case": "Contraste faible",
+    "ref": "F-106",
+    "ttcAttenduMAD": 600,
+    "controle": "Une mauvaise lecture doit rester à vérifier"
+  },
+  {
+    "file": "06-multipage.pdf",
+    "case": "Deux pages, une facture",
+    "ref": "F-107",
+    "ttcAttenduMAD": 600,
+    "controle": "Ne pas compter deux factures"
+  },
+  {
+    "file": "07-echeance-absente.png",
+    "case": "Échéance absente",
+    "ref": "F-108",
+    "ttcAttenduMAD": 600,
+    "controle": "Ne pas inventer de date"
+  },
+  {
+    "file": "08-doublon.pdf",
+    "case": "Copie exacte du premier fichier",
+    "ref": "F-101",
+    "ttcAttenduMAD": 600,
+    "controle": "Refuser le doublon par empreinte"
+  },
+  {
+    "file": "09-total-incoherent.png",
+    "case": "Totaux incohérents",
+    "ref": "F-103",
+    "ttcAttenduMAD": 600,
+    "controle": "TTC lu 610 ; corriger à 600 avec motif"
+  },
+  {
+    "file": "10-invalide.pdf",
+    "case": "Fichier volontairement invalide",
+    "ref": null,
+    "ttcAttenduMAD": null,
+    "controle": "Refus de signature"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "name": "pwa-facture-ln-ia",
+  "version": "0.2.0",
+  "description": "Atelier pédagogique de réception et contrôle documentaire",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "test": "node tests/core.mjs && node tests/workflow.mjs && node tests/sw.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "jszip": "3.10.2",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "pdf-lib": "1.17.1",
+    "playwright-core": "1.65.2"
+  },
+  "private": true
+}

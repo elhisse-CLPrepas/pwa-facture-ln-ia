@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const rec=$("receive"),issue=$("issue");
 const key="lnia-facture-demo-v1";
 const initial=()=>({schemaVersion:1,received:[],issued:[]});
-let db=initial(),scan,url,raw="",mode="saisie manuelle",frozen=null,busy=false;
+let db=initial(),scan,url,raw="",mode="saisie manuelle",frozen=null,busy=false,provenance=null,workshop=null;
 const notice=t=>{$("notice").textContent=t;};
 let recovery=null,storageBlocked=false;
 try{const v=localStorage.getItem(key);if(v){recovery=v;const x=JSON.parse(v);if(!validDatabase(x))throw Error();db=x;recovery=null;}}catch{storageBlocked=true;notice("Stockage local illisible ou indisponible : sauvegarde suspendue. Exportez le JSON pour récupérer les données ; utilisez ensuite un nouveau profil.");}
@@ -26,7 +26,7 @@ function fill(t,label){
 }
 function show(file){
  if(frozen)return;
- scan=file;
+ provenance=null;scan=file;
  if(url)URL.revokeObjectURL(url);
  url=URL.createObjectURL(file);$("preview").src=url;$("preview").hidden=false;
  rec.reset(); frozen=null;raw="";mode="saisie manuelle";$("raw").textContent="";calc();
@@ -44,11 +44,12 @@ $("ocr").onclick=async()=>{
  if(locked())return;
  if(!scan||busy){if(!scan)notice("Chargez d’abord un scan.");return;}
  const current=scan;busy=true;$("ocr").disabled=true;
- try{const r=await fetch("/api/ocr",{method:"POST",headers:{"Content-Type":current.type},body:current});const j=await r.json();if(!r.ok)throw Error(j.error);if(scan===current){fill(j.text,"OCR local");}}
- catch(e){notice(e instanceof TypeError?"Serveur OCR indisponible. Utilisez la saisie ou la transcription F-103.":e.message);}
- finally{busy=false;$("ocr").disabled=false;}
+ try{const {recognize}=await import('./documents.js');const text=await recognize(current,t=>$("ocrState").textContent=t);if(scan===current)fill(text,"OCR navigateur");}
+ catch(e){notice("Lecture impossible : "+e.message+". Utilisez la saisie manuelle ou la transcription fournie.");}
+ finally{busy=false;$("ocr").disabled=false;$("ocrState").textContent="OCR dans le navigateur ; aucun document transmis.";}
 };
-fetch("/api/status").then(r=>r.json()).then(j=>$("ocrState").textContent=j.ocr?"Moteur OCR local détecté.":"Moteur OCR absent : démonstration par transcription disponible.").catch(()=>$("ocrState").textContent="Serveur OCR non disponible.");
+$("ocrState").textContent="OCR dans le navigateur (modèle eng) ; première lecture plus lente. Aucun document transmis.";
+
 function calc(){
  const d=snap(rec),out=[];
  try{const sum=cents(d.ht)+cents(d.tva), read=cents(d.ttc);out.push("TTC recalculé : "+fmt(sum)+(sum!==read?" • Écart : "+fmt(read-sum):" • Cohérent"));}catch{out.push("Renseignez les trois montants pour contrôler le TTC.");}
@@ -62,7 +63,7 @@ $("freeze").onclick=()=>{
  const d=snap(rec);
  if(frozen){notice("V1 déjà conservée. Modifiez seulement les champs de V2.");return;}
  if(!d.ref){notice("Renseignez d’abord la référence.");return;}
- frozen={fields:d,raw,mode,sourceName:scan?.name??null,at:stamp()};calc();notice("V1 conservée. Vous pouvez corriger et justifier en V2.");
+ frozen={fields:d,raw,mode,sourceName:provenance?.sourceName??scan?.name??null,provenance,at:stamp()};calc();notice("V1 conservée. Vous pouvez corriger et justifier en V2.");
 };
 $("discard").onclick=()=>{
  if(busy){notice("Attendez la fin de la lecture OCR.");return;}
@@ -87,7 +88,8 @@ rec.onsubmit=e=>{
  if(ht+tva!==ttc)throw Error("TTC incohérent : corrigez avant de valider.");
  if(db.received.some(x=>eq(x.v2.ref,d.ref)&&eq(x.v2.party,d.party)))throw Error("Cette facture est déjà enregistrée pour ce fournisseur.");
  db.received.push({v1:frozen,v2:{...d,htCentimes:ht,tvaCentimes:tva,ttcCentimes:ttc},at:stamp(),decision:d.deadline?"Contrôlée pour la démonstration":"Contrôlée pour la démonstration ; échéance à vérifier"});
- rec.reset();frozen=null;raw="";mode="saisie manuelle";$("raw").textContent="";scan=null;$("scan").value="";$("preview").hidden=true;if(url){URL.revokeObjectURL(url);url=null;}calc();current("V2 enregistrée avec sa V1 et son contrôle.");
+ workshop?.reviewed(db.received.at(-1)).catch(e=>notice("Contrôle enregistré ; dossier documentaire non sauvegardé : "+e.message));
+ rec.reset();frozen=null;provenance=null;raw="";mode="saisie manuelle";$("raw").textContent="";scan=null;$("scan").value="";$("preview").hidden=true;if(url){URL.revokeObjectURL(url);url=null;}calc();current("V2 enregistrée avec sa V1 et son contrôle.");
  }catch(err){notice(err.message);}
 };
 function renderIssue(){const d=snap(issue);try{$("issueTotal").textContent="TTC calculé : "+fmt(cents(d.ht)+cents(d.tva));}catch{$("issueTotal").textContent="Renseignez HT et TVA pour calculer le TTC.";}}
@@ -120,3 +122,11 @@ $("csv").onclick=()=>{
 };
 $("report").onclick=()=>print("LN-IA • SYNTHÈSE PÉDAGOGIQUE\n\n"+summary()+"\n\n"+[...db.received.map(x=>x.v2.ref+" • "+x.v2.evidence+" • "+x.v2.reason),...db.issued.map(x=>x.id+" • "+fmt(x.ttcCentimes)+" • SPÉCIMEN")].join("\n")+"\n\nCe document n’est pas un bilan comptable.");
 render();calc();renderIssue();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+if(document.querySelector){
+ const {startWorkshop}=await import('./workshop.js');
+ workshop=await startWorkshop({locked,notify:notice,ledger:()=>({...db,pendingV1:frozen}),restoreLedger:(value,checkOnly=false)=>{
+  if(!validDatabase(value)||storageBlocked)return false;
+  if(!checkOnly){db=value;current("Registre restauré.");}return true;
+ },load:async(file,text,label,origin)=>{if(locked())return;show(file);provenance=origin;fill(text,label);rec.elements.namedItem('evidence').value=origin.documentId+', page '+origin.page;}});
+}

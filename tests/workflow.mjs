@@ -20,7 +20,7 @@ globalThis.setTimeout=()=>0;
 await import("../web/app.js");
 const evt={preventDefault(){}};
 await node("example").onclick();
-await node("ocr").onclick();
+await node("fixture").onclick();
 assert.equal(rec.fields.ttc.value,"610,00");
 node("freeze").onclick();
 await node("example").onclick();assert.match(node("notice").textContent,/V1 protégée/);
@@ -42,7 +42,7 @@ const entry={ref:"EX-01",party:"Client fictif",label:"Prestation de test",date:"
 function fillIssue(){for(const [k,v] of Object.entries(entry))iss.fields[k].value=v;}
 fillIssue();iss.onsubmit(evt);fillIssue();iss.onsubmit(evt);
 assert.match(node("notice").textContent,/déjà un spécimen/);
-const db=JSON.parse([...saved.values()][0]);assert.equal(db.received.length,1);assert.equal(db.received[0].v1.mode,"OCR local");assert.equal(db.received[0].v1.fields.ttc,"610,00");assert.equal(db.received[0].v2.ttcCentimes,60000);assert.equal(db.issued.length,1);assert.equal(db.issued[0].ttcCentimes,120000);
+const db=JSON.parse([...saved.values()][0]);assert.equal(db.received.length,1);assert.equal(db.received[0].v1.mode,"transcription fournie F-103 (pas un OCR)");assert.equal(db.received[0].v1.fields.ttc,"610,00");assert.equal(db.received[0].v2.ttcCentimes,60000);assert.equal(db.issued.length,1);assert.equal(db.issued[0].ttcCentimes,120000);
 node("register").children[1].children[0].onclick();
 assert.match(node("printable").textContent,/SPÉCIMEN • NON VALABLE/);
 node("report").onclick();assert.match(node("printable").textContent,/n’est pas un bilan comptable/);

@@ -1,0 +1,5 @@
+# Hébergement Apache/cPanel statique (si AllowOverride autorisé).
+AddType text/javascript .js .mjs
+AddType application/wasm .wasm
+AddType application/manifest+json .webmanifest
+Options -Indexes

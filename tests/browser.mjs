@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {spawn} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import JSZip from 'jszip';
+const server=spawn('python',['tests/static_server.py'],{stdio:'ignore'});
+let browser;
+try{
+ for(let i=0;i<50;i++){try{if((await fetch('http://127.0.0.1:8793/web/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+ browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+ const context=await browser.newContext({acceptDownloads:true});const page=await context.newPage();
+ const errors=[],requests=[],external=[];
+ page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>{requests.push(r.url());if(!r.url().startsWith('http://127.0.0.1:8793/')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))external.push(r.url());});
+ await page.goto('http://127.0.0.1:8793/web/');await page.waitForFunction(()=>document.querySelector('#incoming').onchange!==null);
+ await page.locator('#incoming').setInputFiles(['web/exemples/01-pdf-textuel.pdf','web/exemples/08-doublon.pdf','web/exemples/10-invalide.pdf']);
+ await page.waitForFunction(()=>document.querySelector('#workshopStatus').textContent.includes('signature'));
+ assert.match(await page.locator('#workshopStatus').innerText(),/doublon/);
+ console.log(await page.locator('#workshopStatus').innerText());assert.equal(await page.locator('#documents li').count(),1);
+ await page.locator('#documents button').first().click();await page.waitForFunction(()=>!document.querySelector('#sourceCanvas').hidden);
+ await page.locator('#extractPage').click();await page.waitForFunction(()=>document.querySelector('#receive [name=ref]').value==='F-101');
+ assert.equal(await page.locator('#receive [name=ttc]').inputValue(),'600,00 ' .trim());
+ await page.locator('#freeze').click();await page.locator('#receive [name=reason]').fill('Totaux et source vérifiés dans la pièce fictive.');await page.locator('#receive button').filter({hasText:'Valider la V2'}).click();
+ await page.waitForFunction(()=>document.querySelector('#documents').textContent.includes('validé pour la démonstration'));
+ await page.reload();await page.waitForFunction(()=>document.querySelector('#documents button')!==null);
+ assert.match(await page.locator('#stats').innerText(),/600[,.]00 MAD/);
+ await page.locator('#incoming').setInputFiles('web/exemples/02-pdf-scan.pdf');await page.waitForFunction(()=>document.querySelectorAll('#documents li').length===2);
+ await page.locator('#documents button').nth(1).click();await page.waitForFunction(()=>document.querySelector('#workshopStatus').textContent.includes('page 1'));
+ await page.locator('#extractPage').click();await page.waitForFunction(()=>document.querySelector('#receive [name=ref]').value==='F-102',{},{timeout:120000});
+ assert.match(await page.locator('#raw').textContent(),/500,00/);
+ await page.locator('#incoming').setInputFiles('web/exemples/06-multipage.pdf');await page.waitForFunction(()=>document.querySelectorAll('#documents li').length===3);
+ await page.locator('#documents button').nth(2).click();await page.waitForFunction(()=>document.querySelector('#pageCount').textContent==='/ 2');
+ await page.locator('#pageNumber').fill('2');await page.locator('#showPage').click();await page.waitForFunction(()=>document.querySelector('#workshopStatus').textContent.includes('page 2'));
+ await page.locator('#angle').fill('90');await page.locator('#left').fill('2');await page.locator('#preparePreview').click();await page.locator('#savePrepared').click();await page.waitForFunction(()=>document.querySelector('#workshopStatus').textContent.includes('Préparation validée'));
+ await mkdir('dist/screenshots',{recursive:true});await page.screenshot({path:'dist/screenshots/atelier.png',fullPage:true});
+ const download=page.waitForEvent('download');await page.locator('#exportWorkshop').click();const dl=await download;await dl.saveAs('dist/ATELIER-TEST.zip');
+ const {readFile}=await import('node:fs/promises');const zip=await JSZip.loadAsync(await readFile('dist/ATELIER-TEST.zip'));const manifest=JSON.parse(await zip.file('05-EXPORTS/dossier.json').async('string'));assert.equal(manifest.documents.length,3);assert.equal(manifest.ledger.received.length,1);assert.equal(manifest.documents[2].normalized[0].page,2);
+ const second=await browser.newContext();const restored=await second.newPage();await restored.goto('http://127.0.0.1:8793/web/');await restored.waitForFunction(()=>document.querySelector('#restoreWorkshop').onchange!==null);await restored.locator('#restoreWorkshop').setInputFiles('dist/ATELIER-TEST.zip');await restored.waitForFunction(()=>document.querySelector('#workshopStatus').textContent.includes('Dossier restauré'));
+ assert.equal(await restored.locator('#documents li').count(),3);assert.match(await restored.locator('#stats').innerText(),/600[,.]00 MAD/);
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.equal(requests.some(u=>u.includes('/api/')),false);
+ await writeFile('dist/browser-result.json',JSON.stringify({browser:await browser.version(),externalRequests:external,errors,documents:3,ocr:'F-102 lu dans un PDF scanné',restore:'3 originaux et registre restaurés',subpath:'/web/'},null,2));
+ console.log('OK navigateur : PDF texte, PDF scanné OCR réel, doublon, invalide, multipage, préparation, persistance, export/restauration ZIP, aucune requête externe/API.');
+}finally{await browser?.close();server.kill();}

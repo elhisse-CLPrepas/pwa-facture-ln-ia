@@ -1,8 +1,25 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12263e"><title>PWA-FACTURE-LN-IA</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
 <body><header><p>LABORATOIRE NUMÉRIQUE IA • DÉMONSTRATEUR OPTIMA</p><h1>PWA-FACTURE-LN-IA</h1><p>Lire une pièce, contrôler les chiffres et produire une trace vérifiable.</p></header><main>
 <p class="warning"><strong>Données fictives uniquement.</strong> Aucun envoi ni écriture comptable. Les spécimens ne sont pas des factures réelles.</p>
-<section><h2>1. Lire un scan</h2><p>Ajoutez un PNG ou JPEG (5 Mio maximum). Vous pouvez lancer la lecture locale ou saisir les champs vous-même.</p>
-<label for="scan">Scan fictif</label><input id="scan" type="file" accept="image/png,image/jpeg"><div class="actions"><button id="example" type="button">Charger le scan F-103</button><button id="ocr" type="button">Lire le scan (OCR)</button><button id="fixture" type="button" class="secondary">Transcription F-103 (sans OCR)</button></div><p id="ocrState"></p><img hidden id="preview" alt="Aperçu du scan fictif sélectionné"><details><summary>Voir le texte extrait ou fourni</summary><pre id="raw"></pre></details></section>
+<section aria-labelledby="receptionTitle"><h2 id="receptionTitle">1. Recevoir et préparer les documents</h2>
+<p>Courrier papier → scan au téléphone → PDF/image. Courriel ou messagerie → pièce jointe enregistrée → import. Les documents restent dans ce navigateur ; seuls vos téléchargements permettent de les déplacer.</p>
+<p>Limites de départ : 10 documents, 10 Mio par fichier, 12 pages par PDF, 12 mégapixels par image. Elles restent à vérifier sur S25.</p>
+<label for="channel">Origine déclarée</label><select id="channel"><option>Papier scanné au téléphone</option><option>Courriel (pièce jointe récupérée)</option><option>Messagerie (fichier récupéré)</option></select>
+<label for="incoming">Importer plusieurs PDF, PNG ou JPEG fictifs</label><input id="incoming" type="file" multiple accept="application/pdf,image/png,image/jpeg">
+<p id="documentCount"></p><ul id="documents"></ul>
+<div class="actions"><label>Page <input id="pageNumber" type="number" min="1" value="1" max="12"></label><span id="pageCount"></span><button id="showPage" type="button">Afficher la page</button></div>
+<div class="documentViews"><figure><figcaption>Original — page sélectionnée</figcaption><canvas id="sourceCanvas" hidden></canvas></figure><figure><figcaption>Préparation — aperçu avant validation</figcaption><canvas id="preparedCanvas" hidden></canvas></figure></div>
+<div class="fields"><label>Rotation / redressement (degrés)<input id="angle" type="number" min="-360" max="360" step="0.5" value="0"></label>
+<label>Rogner à gauche (%)<input id="left" type="number" min="0" max="45" value="0"></label><label>En haut (%)<input id="top" type="number" min="0" max="45" value="0"></label><label>À droite (%)<input id="right" type="number" min="0" max="45" value="0"></label><label>En bas (%)<input id="bottom" type="number" min="0" max="45" value="0"></label></div>
+<div class="actions"><button id="preparePreview" type="button">Voir la préparation</button><button id="savePrepared" type="button">Valider la préparation</button><button id="extractPage" type="button">Extraire vers le contrôle V1/V2</button><button id="rejectDocument" type="button" class="secondary">Refuser avec un motif</button></div>
+<p>Le redressement est manuel : vérifiez l'aperçu. Le PDF textuel est lu directement ; une page scannée est lue par OCR. Une page préparée avec rotation/recadrage est lue par OCR pour respecter la zone retenue.</p>
+<p id="workshopStatus" role="status" aria-live="polite"></p>
+<div class="actions"><button id="exportWorkshop" type="button">Exporter le dossier complet ZIP</button></div><label>Restaurer un ZIP dans un atelier vide<input id="restoreWorkshop" type="file" accept=".zip,application/zip"></label>
+<p>Le ZIP conserve les originaux, les préparations et le registre. Les JSON/CSV seuls du bas de page restent des exports de données.</p>
+<p><a href="guide.html">Guide de l'atelier</a> · <a href="exemples/index.html">Les dix documents fictifs</a></p>
+</section>
+<section><h2>Lecture rapide d’une image unique (hors dossier)</h2><p>Ajoutez un PNG ou JPEG (5 Mio maximum). Vous pouvez lancer la lecture dans le navigateur ou saisir les champs vous-même.</p>
+<label for="scan">Scan fictif</label><input id="scan" type="file" accept="image/png,image/jpeg"><div class="actions"><button id="example" type="button">Charger le scan F-103</button><button id="ocr" type="button">Lire le scan (OCR navigateur)</button><button id="fixture" type="button" class="secondary">Transcription F-103 (sans OCR)</button></div><p id="ocrState"></p><img hidden id="preview" alt="Aperçu du scan fictif sélectionné"><details><summary>Voir le texte extrait ou fourni</summary><pre id="raw"></pre></details></section>
 <section><h2>2. Contrôler la facture reçue</h2><form id="receive"><div class="fields">
 <label>Référence <input name="ref" required maxlength="60"></label><label>Fournisseur fictif <input name="party" required maxlength="120"></label>
 <label>Date de facture <input name="date" type="date" required></label><label>Échéance (si lisible) <input name="deadline" type="date"></label>
