@@ -19,6 +19,16 @@ function render(step,focus=true){
  if(focus){window.scrollTo({top:0,behavior:'instant'});document.getElementById('stepTitle'+step).focus({preventScroll:true});}
 }
 export function initNavigation(){
+ let installPrompt=null;const install=document.getElementById('installApp');
+ const installed=()=>{install.textContent='Installée ✓';install.disabled=true;};
+ if(window.matchMedia('(display-mode: standalone)').matches)installed();
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
+ window.addEventListener('appinstalled',installed);
+ install.onclick=async()=>{
+  if(!installPrompt){document.getElementById('notice').textContent='Ouvrez le menu du navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil », si cette option est proposée.';return;}
+  try{await installPrompt.prompt();const choice=await installPrompt.userChoice;if(choice.outcome==='accepted')document.getElementById('notice').textContent='Installation demandée au navigateur.';}catch{document.getElementById('notice').textContent='Utilisez le menu du navigateur pour installer l’application.';}finally{installPrompt=null;}
+ };
+
  const fromHash=()=>{const match=/^#etape-([1-5])$/.exec(location.hash);return match?Number(match[1]):1;};
  window.addEventListener('hashchange',()=>render(fromHash()));
  document.getElementById('previousStep').onclick=()=>navigate(current-1);
