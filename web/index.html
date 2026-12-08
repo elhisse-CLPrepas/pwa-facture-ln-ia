@@ -9,7 +9,7 @@
 <label>HT (MAD) <input name="ht" inputmode="decimal" required maxlength="14"></label><label>TVA (MAD) <input name="tva" inputmode="decimal" required maxlength="14"></label><label>TTC lu / corrigé (MAD) <input name="ttc" inputmode="decimal" required maxlength="14"></label>
 <label class="wide">Source ou repère de la pièce <input name="evidence" required maxlength="160" placeholder="Ex. F-103, ligne L03 et bloc des totaux"></label>
 <label class="wide">Motif et réserves du contrôle <textarea name="reason" required maxlength="500" placeholder="Ex. TTC corrigé à 600 MAD après recalcul ; échéance à vérifier."></textarea></label></div>
-<p id="check"></p><div class="actions"><button id="freeze" type="button" class="secondary">Conserver la V1</button><button>Valider la V2 pédagogique</button></div></form></section>
+<p id="check"></p><div class="actions"><button id="freeze" type="button" class="secondary">Conserver la V1</button><button>Valider la V2 pédagogique</button><button id="discard" type="button" class="secondary">Abandonner le contrôle en cours</button></div></form></section>
 <section><h2>3. Émettre un nouveau spécimen</h2><form id="issue"><div class="fields">
 <label>Référence de travail (unique) <input name="ref" required maxlength="60" placeholder="EX-01"></label>
 <label>Client fictif <input name="party" required maxlength="120"></label>
