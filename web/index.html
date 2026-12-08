@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12263e"><title>PWA-FACTURE-LN-IA</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body><header><p>LABORATOIRE NUMÉRIQUE IA • DÉMONSTRATEUR OPTIMA</p><h1>PWA-FACTURE-LN-IA</h1><p>Lire une pièce, contrôler les chiffres et produire une trace vérifiable.</p></header><main>
+<p class="warning"><strong>Données fictives uniquement.</strong> Aucun envoi ni écriture comptable. Les spécimens ne sont pas des factures réelles.</p>
+<section><h2>1. Lire un scan</h2><p>Ajoutez un PNG ou JPEG (5 Mio maximum). Vous pouvez lancer la lecture locale ou saisir les champs vous-même.</p>
+<label for="scan">Scan fictif</label><input id="scan" type="file" accept="image/png,image/jpeg"><div class="actions"><button id="example" type="button">Charger le scan F-103</button><button id="ocr" type="button">Lire le scan (OCR)</button><button id="fixture" type="button" class="secondary">Transcription F-103 (sans OCR)</button></div><p id="ocrState"></p><img hidden id="preview" alt="Aperçu du scan fictif sélectionné"><details><summary>Voir le texte extrait ou fourni</summary><pre id="raw"></pre></details></section>
+<section><h2>2. Contrôler la facture reçue</h2><form id="receive"><div class="fields">
+<label>Référence <input name="ref" required maxlength="60"></label><label>Fournisseur fictif <input name="party" required maxlength="120"></label>
+<label>Date de facture <input name="date" type="date" required></label><label>Échéance (si lisible) <input name="deadline" type="date"></label>
+<label>HT (MAD) <input name="ht" inputmode="decimal" required maxlength="14"></label><label>TVA (MAD) <input name="tva" inputmode="decimal" required maxlength="14"></label><label>TTC lu / corrigé (MAD) <input name="ttc" inputmode="decimal" required maxlength="14"></label>
+<label class="wide">Source ou repère de la pièce <input name="evidence" required maxlength="160" placeholder="Ex. F-103, ligne L03 et bloc des totaux"></label>
+<label class="wide">Motif et réserves du contrôle <textarea name="reason" required maxlength="500" placeholder="Ex. TTC corrigé à 600 MAD après recalcul ; échéance à vérifier."></textarea></label></div>
+<p id="check"></p><div class="actions"><button id="freeze" type="button" class="secondary">Conserver la V1</button><button>Valider la V2 pédagogique</button></div></form></section>
+<section><h2>3. Émettre un nouveau spécimen</h2><form id="issue"><div class="fields">
+<label>Référence de travail (unique) <input name="ref" required maxlength="60" placeholder="EX-01"></label>
+<label>Client fictif <input name="party" required maxlength="120"></label>
+<label>Désignation <input name="label" required maxlength="160"></label>
+<label>Date <input name="date" type="date" required></label>
+<label>HT (MAD) <input name="ht" required inputmode="decimal" maxlength="14"></label>
+<label>TVA (MAD) <input name="tva" required inputmode="decimal" maxlength="14"></label>
+</div><p id="issueTotal"></p><label class="inline"><input type="checkbox" name="approval" required> J’ai revu ce spécimen fictif et je confirme sa création.</label><div class="actions"><button>Créer le spécimen</button></div></form><p>Utilisez « Imprimer » dans le registre pour enregistrer un spécimen en PDF.</p></section>
+<section><h2>4. Synthèse du dossier</h2><p id="stats"></p><p><strong>Bilan pédagogique uniquement.</strong> Ce registre ne mesure ni le chiffre d’affaires encaissé, ni la trésorerie.</p><ul id="register"></ul><div class="actions"><button id="json" type="button">Exporter le dossier JSON</button><button id="csv" type="button">Exporter le registre CSV</button><button id="report" type="button" class="secondary">Imprimer la synthèse</button></div><p>Les exports ne se réimportent pas dans cette version. Exportez avant de changer de navigateur ou de poste.</p></section>
+</main><aside role="status" aria-live="polite" id="notice"></aside><article id="printable" aria-hidden="true"></article></body></html>

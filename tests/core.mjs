@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {cents,draft,csvCell,fmt} from "../web/core.js";
+assert.equal(cents("1 000,00"),100000);
+assert.equal(cents("100.25"),10025);
+assert.throws(()=>cents("1.003"));
+assert.throws(()=>cents("-5"));
+assert.throws(()=>cents("1e2"));
+assert.equal(csvCell("=SUM(2;3)"), "\"'=SUM(2;3)\"");
+assert.equal(csvCell('a"b'),'"a""b"');
+const d=draft("Facture : F-103\nFournisseur : Atelier Atlas Fictif\nDate : 28/11/2026\nHT : 500,00 MAD\nTVA : 100,00 MAD\nTTC : 610,00 MAD\nEcheance :");
+assert.equal(d.ref,"F-103");
+assert.equal(d.date,"2026-11-28");
+assert.equal(d.deadline,"");
+assert.equal(cents(d.ttc)-(cents(d.ht)+cents(d.tva)),1000);
+assert.equal(cents("1000")+cents("200"),120000);
+assert.match(fmt(60000),/600[,.]00 MAD/);
+console.log("OK – montants, préremplissage, écart, spécimen et CSV");

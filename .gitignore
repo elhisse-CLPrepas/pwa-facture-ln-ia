@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+LN-IA-dossier-demo*.json
+LN-IA-registre-demo*.csv
+dist/
