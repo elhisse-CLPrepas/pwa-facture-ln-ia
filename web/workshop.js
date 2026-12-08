@@ -1,7 +1,7 @@
 import {csvCell} from './core.js';
 import {LIMITS,inspectFile,fingerprint,renderSource,transformImage,png,recognize,zipLibrary,saveBlob,documentStore} from './documents.js';
 const $=id=>document.getElementById(id);
-export async function startWorkshop({locked,load,ledger,restoreLedger,notify,onExtracting}){
+export async function startWorkshop({locked,load,ledger,restoreLedger,notify,onExtracting,onSelect}){
  const store=documentStore();let docs=[],active=null,source=null,prepared=null,pageText='',pageNumber=1,working=false,storageWarning=false;
  const say=t=>{$('workshopStatus').textContent=t+(storageWarning?' Sauvegarde navigateur indisponible : exportez le ZIP avant de recharger.':'');};
  const run=fn=>async()=>{if(working){say('Une opération est déjà en cours.');return;}working=true;try{await fn();}catch(e){say(e.message+' Les documents restent disponibles en mémoire ; exportez avant de recharger.');}finally{working=false;}};
@@ -14,7 +14,7 @@ export async function startWorkshop({locked,load,ledger,restoreLedger,notify,onE
   const result=await renderSource(d.original,d.kind,page);active=d;source=result.canvas;pageText=result.text;pageNumber=page;
   $('pageNumber').value=String(page);$('pageNumber').max=String(result.pages);$('pageCount').textContent='/ '+result.pages;
   for(const k of ['angle','left','top','right','bottom'])$(k).value='0';
-  paint(source,'sourceCanvas');preview();say(d.id+' • page '+page+' • original conservé.');
+  paint(source,'sourceCanvas');preview();onSelect();say(d.id+' • page '+page+' • original conservé.');
  }
  $('incoming').onchange=run(async()=>{
   if(locked())return;const files=[...$('incoming').files];if(files.length+docs.length>LIMITS.files)throw Error('Dossier limité à 10 fichiers.');

@@ -123,12 +123,13 @@ $("csv").onclick=()=>{
  download("LN-IA-registre-demo.csv","\uFEFF"+rows.map(row=>row.map(csvCell).join(";")).join("\r\n"),"text/csv;charset=utf-8");
 };
 $("report").onclick=()=>print("LN-IA • SYNTHÈSE PÉDAGOGIQUE\n\n"+summary()+"\n\n"+[...db.received.map(x=>x.v2.ref+" • "+x.v2.evidence+" • "+x.v2.reason),...db.issued.map(x=>x.id+" • "+fmt(x.ttcCentimes)+" • SPÉCIMEN")].join("\n")+"\n\nCe document n’est pas un bilan comptable.");
-render();calc();renderIssue();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();calc();renderIssue();if(!import.meta.env?.DEV&&"serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 if(document.querySelector){
+ const {initNavigation,navigate}=await import("./navigation.js");initNavigation();
  const {startWorkshop}=await import('./workshop.js');
- workshop=await startWorkshop({locked,onExtracting:v=>{documentBusy=v;},notify:notice,ledger:()=>({...db,pendingV1:frozen}),restoreLedger:(value,checkOnly=false)=>{
+ workshop=await startWorkshop({locked,onSelect:()=>navigate(2),onExtracting:v=>{documentBusy=v;},notify:notice,ledger:()=>({...db,pendingV1:frozen}),restoreLedger:(value,checkOnly=false)=>{
   if(!validDatabase(value)||storageBlocked)return false;
   if(!checkOnly){db=value;current("Registre restauré.");}return true;
- },load:async(file,text,label,origin)=>{if(frozen)return;show(file);provenance=origin;fill(text,label);rec.elements.namedItem('evidence').value=origin.documentId+', page '+origin.page;}});
+ },load:async(file,text,label,origin)=>{if(frozen)return;show(file);provenance=origin;fill(text,label);rec.elements.namedItem('evidence').value=origin.documentId+', page '+origin.page;navigate(3);}});
 }

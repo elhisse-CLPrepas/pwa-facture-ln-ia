@@ -11,3 +11,7 @@ Le lot d’exemples comprend 10 fichiers, dont un doublon et un invalide qui doi
 Les dépendances sont figées dans package-lock.json et distribuées dans web/vendor avec leurs notices. npm est requis pour reconstruire les ressources ; pas pour utiliser le site préparé. L’interface n’appelle aucune API externe. Les profils navigateur et origines isolent le stockage ; les fichiers exportés restent sous la responsabilité du participant.
 
 Les limites (10 fichiers, 10 Mio, 12 pages, 12 mégapixels) sont provisoires et ne constituent pas une validation de performances S25. Le guide et la recette distinguent les essais réels des fonctionnalités non testées.
+
+## Version 0.3 — navigation et Vite
+
+La migration Vite est explicitement demandée par l’utilisateur. L’application conserve ses modules et ses clés de stockage ; la navigation par fragment affiche un seul panneau, sans recréer les formulaires. L’extraction mène à l’étape de contrôle. Le build optimise et découpe les modules, distribue PDF/OCR en ressources statiques et génère le cache à partir des assets compilés. `npm run test:build` exerce le véritable paquet à la racine et sous un sous-chemin.

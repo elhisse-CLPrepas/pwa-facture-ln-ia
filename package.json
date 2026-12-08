@@ -1,6 +1,6 @@
 {
   "name": "pwa-facture-ln-ia",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Atelier pédagogique de réception et contrôle documentaire",
   "directories": {
     "test": "tests"
@@ -9,7 +9,10 @@
     "vendor": "node scripts/vendor.mjs",
     "test": "node tests/core.mjs && node tests/workflow.mjs && node tests/sw.mjs",
     "test:browser": "node tests/browser.mjs",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test:build": "node tests/build-browser.mjs"
   },
   "keywords": [],
   "author": "",
@@ -23,7 +26,8 @@
   },
   "devDependencies": {
     "pdf-lib": "1.17.1",
-    "playwright-core": "1.65.2"
+    "playwright-core": "1.65.2",
+    "vite": "8.4.2"
   },
   "private": true
 }

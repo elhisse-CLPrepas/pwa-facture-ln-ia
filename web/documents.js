@@ -1,9 +1,9 @@
 // Toutes les ressources proviennent de la même origine ; aucun document n'est envoyé.
 export const LIMITS={files:10,bytes:10*1024*1024,pages:12,pixels:12_000_000};
-const local=p=>new URL(p,import.meta.url).href;
+const local=p=>new URL(p,document.baseURI).href;
 let pdfLib,ocrPromise;
 export async function pdfLibrary(){
- if(!pdfLib){pdfLib=await import('./vendor/pdf/pdf.mjs');pdfLib.GlobalWorkerOptions.workerSrc=local('./vendor/pdf/pdf.worker.mjs');}return pdfLib;
+ if(!pdfLib){pdfLib=await import(/* @vite-ignore */ local('./vendor/pdf/pdf.mjs'));pdfLib.GlobalWorkerOptions.workerSrc=local('./vendor/pdf/pdf.worker.mjs');}return pdfLib;
 }
 export async function inspectFile(file){
  if(!file.size||file.size>LIMITS.bytes)throw Error('Fichier vide ou supérieur à 10 Mio.');

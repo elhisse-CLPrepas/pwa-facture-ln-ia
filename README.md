@@ -1,8 +1,16 @@
-# PWA-FACTURE-LN-IA · Atelier 0.2
+# PWA-FACTURE-LN-IA · Atelier 0.3
 
 Démonstrateur pédagogique : réception PDF/images, préparation manuelle, extraction dans le navigateur et contrôle V1/V2. Documents fictifs uniquement pour les exemples publics. Aucun envoi ni écriture comptable.
 
-## Démarrage local
+## Parcours en cinq étapes
+
+Une seule étape est visible : 1 Réception, 2 Préparation, 3 Contrôle V1/V2, 4 Spécimen, 5 Dossier et exports. Menu numéroté, Précédent/Suivant et historique du navigateur conservent les champs pendant la navigation. Les commandes restent visibles ; le contenu long défile uniquement dans l’étape active. Le changement d’étape ne valide ni ne supprime une V1.
+
+## Développement Vite
+
+Node 24 utilisé. Installer une fois les dépendances avec `npm ci`, puis lancer `npm run dev` ou `lancer-vite.cmd`. Ouvrir **http://127.0.0.1:5173/**. Vite fournit le rechargement à chaud et la compilation optimisée ; PDF/OCR restent locaux au navigateur. Pour prévisualiser le paquet : `npm run build`, puis `npm run preview` et **http://127.0.0.1:4173/**. Le service worker est désactivé dans le serveur de développement Vite pour éviter un cache de développement périmé.
+
+## Démarrage local alternatif
 
 Double-cliquez `lancer-windows.cmd` (Python 3), puis ouvrez **http://127.0.0.1:8792/** dans Chrome ou Edge. Le serveur sert les fichiers ; l’interface n’utilise plus l’API Python pour l’OCR. Tesseract installé sur Windows n’est pas nécessaire : le moteur navigateur et le modèle eng sont inclus dans `web/vendor`.
 
@@ -37,10 +45,11 @@ npm run vendor
 npm test
 npm run test:browser
 npm run build
+npm run test:build
 ```
 
 `test:browser` utilise Chrome installé à son emplacement Windows usuel et Python pour un serveur statique temporaire. Il teste du véritable OCR navigateur, les PDF, les dix exemples, la préparation, l’export/reprise et les requêtes réseau. Les tests de logique existants restent distincts. `scripts/examples.py` requiert Pillow et reportlab ; les exemples déjà livrés sont utilisables sans les régénérer.
 
-Le build produit un dossier `dist/site-...` et `dist/PWA-FACTURE-LN-IA-site.zip`, contenant seulement `web/`. Voir `DEPLOIEMENT.md`, `ARCHITECTURE.md` et `RECETTE.md`. Les versions et licences des ressources sont dans `web/vendor/VERSIONS.txt`.
+Le build Vite produit le dossier `dist/vite/` et `dist/PWA-FACTURE-LN-IA-site.zip`, issu des sources `web/`. Voir `DEPLOIEMENT.md`, `ARCHITECTURE.md` et `RECETTE.md`. Les versions et licences des ressources sont dans `web/vendor/VERSIONS.txt`.
 
 Aucun déploiement automatique actif. Historique Git local conservé ; aucun push ni publication exécuté.

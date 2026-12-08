@@ -1,5 +1,5 @@
-const NAME="pwa-facture-ln-ia-v4";
-const FILES=["./","./index.html","./style.css","./assets/logo-LN-IA.png","./assets/prof-el-hisse.png","./app.js","./core.js","./documents.js","./workshop.js","./manifest.webmanifest","./icone-192.png","./icone-512.png","./exemples/F-103-scan-fictif.png"];
+const NAME="pwa-facture-ln-ia-v5";
+const FILES=["./","./index.html","./style.css","./assets/logo-LN-IA.png","./assets/prof-el-hisse.png","./app.js","./navigation.js","./core.js","./documents.js","./workshop.js","./manifest.webmanifest","./icone-192.png","./icone-512.png","./exemples/F-103-scan-fictif.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("pwa-facture-ln-ia-")&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

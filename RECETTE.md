@@ -67,3 +67,16 @@ Restent non testés : appareil S25 physique, capture intégrée (non implément�
 ## Identité visuelle · 8 décembre 2026
 
 Logo LN-IA et portrait fournis intégrés à l’en-tête, fichiers originaux conservés dans assets/ et copies publiables dans web/assets/. Chargement des deux images et absence de débordement contrôlés dans Chrome aux largeurs 1280 et 390 px ; captures inspectées. Service worker mis à jour pour conserver ces ressources en cache. Paquet statique régénéré. Aucun test sur téléphone physique ni publication.
+
+## Version 0.3 — Vite et parcours cinq étapes
+
+Navigation : Réception, Préparation, Contrôle V1/V2, Spécimen, Dossier et exports. Une seule étape affichée ; menu et commandes de navigation restent accessibles. Les champs ne sont pas recréés au changement d’étape. Seul le contenu de l’étape active défile si nécessaire.
+
+- `npm test` : logique existante et service worker réussis.
+- `node tests/browser.mjs` : parcours source réussi, PDF textuel et OCR réel, contrôle, rechargement, dix fichiers, refus des anomalies, préparation et reprise ZIP.
+- `npm run test:build` : même parcours sur le paquet Vite ; chargement à la racine et sous `/web/`, aucune requête API/externe observée sur le parcours suivi.
+- Navigation 1 à 5, un seul panneau visible, Précédent/Suivant et retour historique vérifiés dans Chrome.
+- Serveur Vite dev 5173 testé : chargement, transcription F-103 et conservation du TTC après aller-retour entre étapes.
+- Captures ordinateur 1440 px et mobile simulé 390 px inspectées. Le panneau peut défiler, la navigation reste visible. Aucun essai physique S25 ni déploiement HTTPS revendiqué.
+
+Vite 8.4.2 est figé dans le lockfile ; compilation optimisée avec base relative, ressources PDF/OCR distribuées localement, manifeste conservé à la racine et précache construit sur les noms des assets compilés. Aucun push ni publication.
