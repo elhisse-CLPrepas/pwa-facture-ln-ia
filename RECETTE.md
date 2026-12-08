@@ -21,3 +21,22 @@ Rejouer la logique avec `node tests/core.mjs` et `node tests/workflow.mjs` (Node
 - [ ] Noter poste, navigateur, résultat observé et prochaine action. Un contrôle non exécuté reste « non testé ».
 
 Aucun essai sur pièce réelle, sur le poste du cabinet, d’installation Chrome/Edge ni d’impression physique n’est revendiqué.
+
+## Nouvelle exécution sur ce poste · 8 décembre 2026
+
+Environnement : Windows, Node 24.12.0, Python 3.14.5. Les résultats historiques ci-dessus ne constituent pas une nouvelle validation OCR sur ce poste.
+
+| Commande / contrôle | Résultat observé |
+|---|---|
+| `node tests/core.mjs` | Réussi : montants, CSV, préremplissage, dates impossibles et années bissextiles, rejet d'une structure sauvegardée invalide. |
+| `node tests/workflow.mjs` | Réussi : parcours V1/V2, V1 protégée contre scan/transcription/OCR, abandon refusé puis accepté, doublons, exports, impression simulée. |
+| Même script, rechargement du module | Réussi : reçus 600 MAD et spécimens 1 200 MAD restaurés séparément. |
+| Même script, stockage corrompu | Réussi : démarrage, stockage d'origine préservé, copie brute dans le JSON de récupération. |
+| Même script, quota de stockage | Réussi : avertissement, données de session exportables, sauvegarde précédente préservée. |
+| `node tests/sw.mjs` | Réussi : cache actualisé, repli hors connexion, absence de cache signalée par HTTP 503, réponse 404 non sauvegardée, quota toléré, API exclues. Simulation Node du service worker. |
+| `python tests/ocr_http.py --sans-moteur` avec serveur local temporaire | Réussi : page, manifeste, service worker, refus signature invalide et origine externe, OCR HTTP 503. Serveur arrêté après test. |
+| `git diff --check` | Réussi avant remise. |
+
+Tesseract non détecté : OCR réel non testé pendant cette exécution. Installation PWA, comportement Chrome/Edge réel, impression PDF et physique, isolement de deux profils/origines : non testés. Conserver la liste de répétition manuelle ci-dessus avant projection.
+
+Lots Git : état initial ; validation du stockage et des dates ; protection V1 ; cache hors connexion ; documentation de remise. Aucun push ni publication.

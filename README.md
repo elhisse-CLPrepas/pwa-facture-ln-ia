@@ -26,3 +26,24 @@ L’interface est dotée d’un manifeste et d’un service worker. Même après
 
 ## Périmètre et limites
 PNG/JPEG mono-page uniquement ; reconnaissance vérifiée sur un scan fictif propre, pas sur les factures du cabinet. Le préremplissage cherche quelques libellés simples ; tout champ non détecté reste vide. Aucun PDF scanné, chatbot, API cloud, calcul réglementaire de la TVA, paiement, rapprochement bancaire ou préparation fiscale. Le rapport est une synthèse d’atelier, pas un bilan comptable. Ne publiez ni le serveur ni les pièces. Exercez-vous sur un nouveau profil de navigateur si vous voulez repartir de zéro sans effacer des remises.
+
+## Corrections et versionnement local · 8 décembre 2026
+
+Le dossier est versionné avec Git localement. Aucun dépôt distant n'est configuré.
+Les contrôles automatiques se rejouent avec :
+
+```powershell
+node tests/core.mjs
+node tests/workflow.mjs
+node tests/sw.mjs
+```
+
+Une V1 conservée bloque un nouveau scan et une nouvelle extraction. Validez la V2, ou utilisez « Abandonner le contrôle en cours » et confirmez l'abandon. Exportez auparavant le JSON si vous souhaitez conserver cette V1 ; elle reste provisoire et ne survit pas au rechargement.
+
+Les dates impossibles détectées par le préremplissage restent vides, à vérifier. La validation exige une date de facture ou de spécimen valide.
+
+Si le stockage est endommagé, l'interface démarre avec un dossier de travail vide et suspend les écritures pour préserver les données d'origine. L'export JSON contient alors `unreadableStorage`, une copie brute à examiner manuellement. Ce mécanisme ne restaure pas automatiquement le dossier. Utilisez un nouveau profil pour poursuivre après export. En cas d'échec de sauvegarde, exportez également les enregistrements de la session avant de recharger.
+
+Le cache statique est actualisé après chaque réponse réseau réussie. Il sert de repli lorsque le serveur est inaccessible ; les requêtes OCR et de statut restent hors cache. Le fonctionnement dans un navigateur installé doit encore être contrôlé sur le poste de formation.
+
+Le ZIP de remise se trouve dans `dist/` ; il est produit depuis les fichiers commités par `git archive` et exclut l'historique Git et les exports de session.

@@ -76,4 +76,4 @@ node("json").onclick();
 const unsaved=JSON.parse(await (await import("node:buffer")).resolveObjectURL(downloads.at(-1).href).text());
 assert.equal(unsaved.issued.length,2);
 assert.equal(saved.get(storageKey),original);
-console.log("OK ? rechargement, stockage corrompu r?cup?rable et quota indisponible");
+console.log("OK – rechargement, stockage corrompu récupérable et quota indisponible");
