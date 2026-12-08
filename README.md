@@ -2,6 +2,12 @@
 
 Démonstrateur pédagogique : réception PDF/images, préparation manuelle, extraction dans le navigateur et contrôle V1/V2. Documents fictifs uniquement pour les exemples publics. Aucun envoi ni écriture comptable.
 
+## Application publiée
+
+**https://elhisse-clprepas.github.io/pwa-facture-ln-ia/**
+
+GitHub Pages sert le build Vite en HTTPS. Le bouton « Installer » propose l’installation lorsque le navigateur le permet ; sinon, utiliser son menu d’installation ou d’ajout à l’écran d’accueil. Ouvrir le site une première fois en ligne. Les ressources PDF/OCR sont mises en cache à mesure de leur utilisation ; hors connexion, seules les ressources déjà chargées sont disponibles.
+
 ## Parcours en cinq étapes
 
 Une seule étape est visible : 1 Réception, 2 Préparation, 3 Contrôle V1/V2, 4 Spécimen, 5 Dossier et exports. Menu numéroté, Précédent/Suivant et historique du navigateur conservent les champs pendant la navigation. Les commandes restent visibles ; le contenu long défile uniquement dans l’étape active. Le changement d’étape ne valide ni ne supprime une V1.
@@ -33,7 +39,7 @@ Un stockage de registre endommagé ne doit pas être écrasé : les écritures s
 
 Limites provisoires : 10 fichiers par dossier, 10 Mio par fichier, 12 pages PDF, 12 mégapixels par image. PDF protégés ou corrompus refusés. OCR page par page, préparation manuelle ; pas de redressement de perspective automatique. Séparer les PDF regroupant plusieurs factures avant import. Devise MAD ; les devises étrangères courantes détectées bloquent la validation, sans conversion. Pas de connexion à une messagerie, surveillance de dossier ni capture caméra intégrée.
 
-Les ressources d’interface sont mises en cache ; PDF/OCR sont conservés à mesure de leur chargement. Le fonctionnement hors connexion complet exige que les ressources nécessaires soient présentes et reste à vérifier sur le poste. Ne pas confondre absence d’Internet et absence du serveur local. L’hébergement HTTPS rend le site accessible au téléphone ; aucune publication n’est effectuée dans cette remise.
+Les ressources d’interface sont mises en cache ; PDF/OCR sont conservés à mesure de leur chargement. Le fonctionnement hors connexion complet exige que les ressources nécessaires soient présentes et reste à vérifier sur le poste. Ne pas confondre absence d’Internet et absence du serveur local. L’hébergement HTTPS rend le site accessible au téléphone ; la publication GitHub Pages utilise le paquet compilé.
 
 ## Développement et vérification
 
@@ -52,4 +58,4 @@ npm run test:build
 
 Le build Vite produit le dossier `dist/vite/` et `dist/PWA-FACTURE-LN-IA-site.zip`, issu des sources `web/`. Voir `DEPLOIEMENT.md`, `ARCHITECTURE.md` et `RECETTE.md`. Les versions et licences des ressources sont dans `web/vendor/VERSIONS.txt`.
 
-Aucun déploiement automatique actif. Historique Git local conservé ; aucun push ni publication exécuté.
+Le workflow `.github/workflows/pages.yml` teste, compile et publie les changements de l’application sur `main`. Les commits de documentation seuls ne déclenchent pas de déploiement ; un lancement manuel reste possible dans Actions. Le répertoire publié est `dist/vite/`, jamais le dépôt complet.

@@ -80,3 +80,22 @@ Navigation : Réception, Préparation, Contrôle V1/V2, Spécimen, Dossier et ex
 - Captures ordinateur 1440 px et mobile simulé 390 px inspectées. Le panneau peut défiler, la navigation reste visible. Aucun essai physique S25 ni déploiement HTTPS revendiqué.
 
 Vite 8.4.2 est figé dans le lockfile ; compilation optimisée avec base relative, ressources PDF/OCR distribuées localement, manifeste conservé à la racine et précache construit sur les noms des assets compilés. Aucun push ni publication.
+
+## Publication GitHub Pages et contrôle public · 8 décembre 2026
+
+URL : https://elhisse-clprepas.github.io/pwa-facture-ln-ia/
+Workflow correctif : https://github.com/elhisse-CLPrepas/pwa-facture-ln-ia/actions/runs/48115504179 — build et deploy réussis.
+Version applicative publiée : commit `55522b2`.
+
+Contrôle `node tests/live.mjs`, Chrome 158.0.8127.108 avec profil normal dédié :
+
+- Navigation des cinq étapes, une seule visible ; Précédent/Suivant et retour historique réussis.
+- Import d’un PDF scanné fictif F-102, OCR navigateur réel, contrôle V1/V2 à 600 MAD et export ZIP réussis sur l’URL publique.
+- Manifeste valide, service worker actif ; aucune erreur d’installabilité rapportée par Chrome. Bouton d’installation avec repli sur le menu navigateur.
+- Après première lecture en ligne, coupure réseau simulée, rechargement depuis une URL avec fragment d’étape et nouvelle lecture OCR F-102 réussis. Les ressources non encore chargées ne sont pas promises disponibles hors connexion.
+- Aucune erreur JavaScript, réponse HTTP en erreur ou requête vers une autre origine observée sur ce parcours.
+- Largeur mobile simulée 390 px : pas de débordement horizontal et commandes visibles. Captures inspectées.
+
+Le premier contrôle avait révélé un échec de reprise hors connexion depuis un fragment d’URL ; corrigé dans le service worker puis redéployé et retesté. L’essai initial d’installabilité en session privée a été remplacé par un essai avec profil normal.
+
+L’installation physique sur PC/S25 et les gestes du téléphone ne sont pas exécutés par ce test. L’installation reste une action du participant. Les données du dossier restent dans le profil du navigateur de l’URL publiée ; un ancien dossier localhost ne migre pas automatiquement : exporter/restaurer le ZIP.

@@ -6,11 +6,19 @@ Exécuter `npm ci`, `npm run vendor`, `npm test`, `npm run test:browser`, puis `
 
 Le site traite PDF et OCR dans le navigateur ; aucun backend n’est requis. Dépendances, workers, WASM, polices et modèle eng sont distribués depuis la même origine. Vérifier après hébergement les types MIME : `.mjs` et `.js` JavaScript, `.wasm` application/wasm, manifeste JSON. Les chemins relatifs doivent fonctionner à la racine et sous un sous-chemin.
 
-## GitHub Pages
+## GitHub Pages — configuré
 
-Cible à préciser : compte, dépôt et URL. Prévoir un dépôt/une branche de publication contenant le contenu du paquet, ou un workflow manuel de déploiement à définir après choix de la cible. Le fichier `.nojekyll` est inclus. Le service n’exécute pas Python. Ne pas publier à la racine du dépôt de développement par erreur : l’index du site doit être celui du paquet statique.
+URL : **https://elhisse-clprepas.github.io/pwa-facture-ln-ia/**
+Dépôt : https://github.com/elhisse-CLPrepas/pwa-facture-ln-ia
+Source Pages : GitHub Actions, HTTPS activé.
 
-Aucun workflow de publication n’est installé ni déclenché par cette remise. Le choix de la source Pages et le premier push restent à réaliser sur instruction explicite.
+Le workflow `.github/workflows/pages.yml` utilise Node 24 : `npm ci`, `npm test`, `npm run build`, contrôle du paquet, téléversement de `dist/vite` et déploiement dans l’environnement `github-pages`. Une modification de l’application sur `main` le déclenche ; les changements Markdown seuls ne le déclenchent pas. Lancement manuel possible depuis l’onglet Actions.
+
+Seuls les fichiers du build sont publiés ; l’historique, le serveur Python, les exports et les données navigateur des participants n’en font pas partie. Les exemples distribués sont fictifs. Le manifeste reste à la racine ; le service worker utilise les empreintes des fichiers compilés et ignore le fragment d’étape pour la sélection du cache.
+
+Contrôle de la publication : `node tests/live.mjs` dans Chrome sur Windows. Ce test utilise un profil temporaire dédié sous `dist/live`, importe un exemple fictif, vérifie la navigation, l’OCR, l’export, le manifeste, les critères d’installation et la reprise hors connexion. L’installation physique sur un appareil utilisateur reste manuelle.
+
+Pour revenir à une version précédente : créer un commit qui rétablit les fichiers de l’application, exécuter les contrôles puis pousser. Le workflow publiera ce commit. Exporter les dossiers navigateur avant toute évolution du schéma de données.
 
 ## cPanel
 
