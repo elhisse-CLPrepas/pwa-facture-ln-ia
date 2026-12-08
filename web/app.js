@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const rec=$("receive"),issue=$("issue");
 const key="lnia-facture-demo-v1";
 const initial=()=>({schemaVersion:1,received:[],issued:[]});
-let db=initial(),scan,url,raw="",mode="saisie manuelle",frozen=null,busy=false,provenance=null,workshop=null;
+let db=initial(),scan,url,raw="",mode="saisie manuelle",frozen=null,busy=false,provenance=null,workshop=null,unsupportedCurrency=false,documentBusy=false;
 const notice=t=>{$("notice").textContent=t;};
 let recovery=null,storageBlocked=false;
 try{const v=localStorage.getItem(key);if(v){recovery=v;const x=JSON.parse(v);if(!validDatabase(x))throw Error();db=x;recovery=null;}}catch{storageBlocked=true;notice("Stockage local illisible ou indisponible : sauvegarde suspendue. Exportez le JSON pour récupérer les données ; utilisez ensuite un nouveau profil.");}
@@ -11,22 +11,23 @@ const clean=s=>String(s??"").trim();
 const snap=f=>Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,clean(v)]));
 const stamp=()=>new Date().toISOString();
 function locked(){
- if(frozen||busy){notice("V1 protégée ou lecture en cours : validez la V2 ou abandonnez explicitement le contrôle avant de changer de pièce.");return true;}
+ if(frozen||busy||documentBusy){notice("V1 protégée ou lecture en cours : validez la V2 ou abandonnez explicitement le contrôle avant de changer de pièce.");return true;}
  return false;
 }
 function fill(t,label){
  if(frozen)return;
+ unsupportedCurrency=/\b(?:EUR|USD|GBP|CHF|CAD|AED)\b|[€$£]/i.test(t);
  raw=t;mode=label;$("raw").textContent=t;
  const a=draft(t);
  Object.entries(a).forEach(([k,v])=>rec.elements.namedItem(k).value=v);
  rec.elements.namedItem("evidence").value="";
  rec.elements.namedItem("reason").value="";
  frozen=null;
- calc();notice("Relisez les champs avec la pièce, puis conservez la V1.");
+ calc();notice(unsupportedCurrency?"Devise autre que MAD détectée : validation bloquée dans cet atelier MAD.":"Relisez les champs avec la pièce, puis conservez la V1.");
 }
 function show(file){
  if(frozen)return;
- provenance=null;scan=file;
+ provenance=null;unsupportedCurrency=false;scan=file;
  if(url)URL.revokeObjectURL(url);
  url=URL.createObjectURL(file);$("preview").src=url;$("preview").hidden=false;
  rec.reset(); frozen=null;raw="";mode="saisie manuelle";$("raw").textContent="";calc();
@@ -59,14 +60,14 @@ function calc(){
 }
 rec.addEventListener("input",calc);
 $("freeze").onclick=()=>{
- if(busy){notice("Attendez la fin de la lecture OCR avant de conserver la V1.");return;}
+ if(busy||documentBusy){notice("Attendez la fin de la lecture OCR avant de conserver la V1.");return;}
  const d=snap(rec);
  if(frozen){notice("V1 déjà conservée. Modifiez seulement les champs de V2.");return;}
  if(!d.ref){notice("Renseignez d’abord la référence.");return;}
  frozen={fields:d,raw,mode,sourceName:provenance?.sourceName??scan?.name??null,provenance,at:stamp()};calc();notice("V1 conservée. Vous pouvez corriger et justifier en V2.");
 };
 $("discard").onclick=()=>{
- if(busy){notice("Attendez la fin de la lecture OCR.");return;}
+ if(busy||documentBusy){notice("Attendez la fin de la lecture OCR.");return;}
  if(!window.confirm("Abandonner le contrôle en cours et sa V1 non validée ? Exportez le JSON avant si vous souhaitez la conserver."))return;
  frozen=null;rec.reset();raw="";mode="saisie manuelle";scan=null;
  $("raw").textContent="";$("scan").value="";$("preview").hidden=true;
@@ -82,6 +83,7 @@ const eq=(a,b)=>a.toLocaleLowerCase("fr")===b.toLocaleLowerCase("fr");
 rec.onsubmit=e=>{
  e.preventDefault();if(!frozen){notice("Conservez la V1 avant validation.");return;}
  const d=snap(rec);try{
+ if(unsupportedCurrency)throw Error("Devise non prise en charge : aucune conversion automatique vers MAD.");
  if(!d.ref||!d.party||!d.evidence||!d.reason)throw Error("Référence, fournisseur, source et motif sont requis.");
  if(!validDate(d.date)||(d.deadline&&!validDate(d.deadline)))throw Error("Date de facture ou échéance invalide.");
  const ht=cents(d.ht),tva=cents(d.tva),ttc=cents(d.ttc);
@@ -125,8 +127,8 @@ render();calc();renderIssue();if("serviceWorker"in navigator)navigator.serviceWo
 
 if(document.querySelector){
  const {startWorkshop}=await import('./workshop.js');
- workshop=await startWorkshop({locked,notify:notice,ledger:()=>({...db,pendingV1:frozen}),restoreLedger:(value,checkOnly=false)=>{
+ workshop=await startWorkshop({locked,onExtracting:v=>{documentBusy=v;},notify:notice,ledger:()=>({...db,pendingV1:frozen}),restoreLedger:(value,checkOnly=false)=>{
   if(!validDatabase(value)||storageBlocked)return false;
   if(!checkOnly){db=value;current("Registre restauré.");}return true;
- },load:async(file,text,label,origin)=>{if(locked())return;show(file);provenance=origin;fill(text,label);rec.elements.namedItem('evidence').value=origin.documentId+', page '+origin.page;}});
+ },load:async(file,text,label,origin)=>{if(frozen)return;show(file);provenance=origin;fill(text,label);rec.elements.namedItem('evidence').value=origin.documentId+', page '+origin.page;}});
 }

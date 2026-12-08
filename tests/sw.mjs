@@ -18,3 +18,10 @@ fail=true;assert.equal(await (await request("/app.js")).text(),"version récente
 fail=false;status=200;cache.put=async()=>{throw Error("quota");};
 assert.equal((await request("/app.js")).status,200);
 console.log("OK – actualisation du cache, repli hors connexion, erreurs et API exclue");
+
+assert.equal(request('/participant-scan.png'),undefined);
+assert.equal(request('/dossier.json'),undefined);
+fail=false;status=200;cache.put=async(r,v)=>entries.set(r.url,v);
+assert.equal((await request('/vendor/pdf/pdf.mjs')).status,200);
+fail=true;assert.equal((await request('/vendor/pdf/pdf.mjs')).status,200);
+console.log('OK – ressources techniques accessibles hors connexion après chargement, documents participants hors cache');

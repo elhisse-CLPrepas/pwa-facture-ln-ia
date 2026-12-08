@@ -1,49 +1,46 @@
-# PWA-FACTURE-LN-IA · MVP 0.1
-**Laboratoire Numérique IA • Formation OPTIMA Conseil Plus · 9 décembre 2026**
+# PWA-FACTURE-LN-IA · Atelier 0.2
 
-Prototype à ouvrir dans VS Code/Codex. Il travaille uniquement avec des données fictives. Il ne produit ni facture réelle, ni déclaration, ni bilan comptable.
+Démonstrateur pédagogique : réception PDF/images, préparation manuelle, extraction dans le navigateur et contrôle V1/V2. Documents fictifs uniquement pour les exemples publics. Aucun envoi ni écriture comptable.
 
-## Démarrage sur Windows
-1. Décompressez le ZIP. Ouvrez le dossier `PWA-FACTURE-LN-IA` dans VS Code.
-2. Double-cliquez sur `lancer-windows.cmd` (Python 3 requis) ou lancez `py -3 serveur.py` dans le terminal.
-3. Gardez la fenêtre ouverte. Dans Chrome ou Edge, ouvrez **http://127.0.0.1:8792/**. Ne lancez pas index.html par double-clic ; gardez la même adresse et le même profil de navigateur entre deux visites.
-4. Pour faire évoluer le projet, donnez à Codex `PROMPT-MAITRE-PWA-FACTURE-LN-IA.md` et commencez par le résultat attendu dans `RECETTE.md`.
+## Démarrage local
 
-**OCR réel :** Tesseract doit être installé sur le poste, avec le modèle de langue `eng` pour l’exemple livré. Depuis un terminal, `tesseract --list-langs` indique les langues installées si l’exécutable est sur le PATH. L’application recherche aussi l’emplacement Windows usuel. Pour un autre emplacement, renseignez `TESSERACT_CMD` (chemin de l’exécutable) avant lancement ; pour un autre modèle déjà installé, renseignez `TESSERACT_LANG`. Aucune connexion à un service OCR ou IA. [Documentation Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).
+Double-cliquez `lancer-windows.cmd` (Python 3), puis ouvrez **http://127.0.0.1:8792/** dans Chrome ou Edge. Le serveur sert les fichiers ; l’interface n’utilise plus l’API Python pour l’OCR. Tesseract installé sur Windows n’est pas nécessaire : le moteur navigateur et le modèle eng sont inclus dans `web/vendor`.
 
-**Sans Tesseract :** lancez quand même l’atelier. Le bouton « Transcription F-103 (sans OCR) » charge des valeurs de démonstration identifiées comme telles ; il ne prétend pas lire le scan. La saisie manuelle fonctionne également.
+Le premier chargement OCR est plus lent. Le moteur est testé sur un PDF scanné fictif propre. L’exactitude varie avec les pièces ; chaque valeur doit être relue. Une transcription F-103 explicitement fournie et la saisie manuelle restent disponibles. Le modèle actuel ne constitue pas une prise en charge de l’arabe.
 
-## Déroulé de formation · 12 à 15 minutes
-- **Lire (3 min).** Chargez le scan F-103, cliquez « Lire le scan (OCR) » ou utilisez la transcription. Relisez la pièce : HT 500,00 ; TVA 100,00 ; TTC lu 610,00 ; échéance vide.
-- **Contrôler (4 min).** Cliquez « Conserver la V1 ». Saisissez TTC 600,00 ; référencez « F-103, bloc des totaux et ligne L03 » ; expliquez l’écart de 10 MAD et l’échéance à vérifier. Validez la V2 pédagogique.
-- **Émettre (3 min).** Créez un document distinct, EX-01, « Client Démo », une désignation, une date, HT 1 000,00 et TVA 200,00. Cochez la revue humaine. Le spécimen de 1 200,00 MAD s’imprime ou s’enregistre en PDF depuis le registre.
-- **Remettre (3 min).** Exportez le JSON et le CSV du registre. Imprimez la synthèse si nécessaire. Côté formateur, rouvrez le JSON et retrouvez la V1 à 610, la V2 à 600, la source, le motif et la réserve. Le reçu 600 et le spécimen 1 200 restent distincts. Ne les additionnez pas en indicateur financier.
+## Atelier
 
-## Ce qui circule et ce qui reste local
-Le navigateur remet l’image au serveur **sur la même machine** ; le fichier temporaire est supprimé à la fin de la requête. L’image n’est pas conservée dans l’application ni incluse dans l’export. La trace OCR ou manuelle et la revue sont enregistrées localement dans le profil du navigateur. Les brouillons non validés ne persistent pas au rechargement ; le JSON peut inclure une V1 encore en cours. Pas de réimport ni de compte. Un export n’est donc pas une restauration. Ne changez pas d’adresse, de port ni de profil en cours de séance.
+1. Ouvrir « Les dix documents fictifs », télécharger les cas et importer les fichiers dans le dossier de réception.
+2. Sélectionner une pièce et une page. Ajuster rotation/redressement et marges, voir l’aperçu puis valider la préparation. L’original est préservé.
+3. Extraire vers le formulaire. Relire, conserver V1, corriger V2 et motiver la décision. F-103 : TTC lu 610, recalcul 600 ; échéance à vérifier.
+4. Exporter le **dossier complet ZIP**. Le JSON/CSV du registre seul n’inclut pas les fichiers. Tester la reprise du ZIP dans un atelier vide.
 
-L’interface est dotée d’un manifeste et d’un service worker. Même après mise en cache, l’OCR exige que le serveur et Tesseract tournent. L’installation via le menu du navigateur et la reprise hors connexion doivent être vérifiées sur le poste utilisé. Internet n’est pas requis pour le fonctionnement local si Python et, pour l’OCR, Tesseract sont déjà présents.
+Le guide illustré est accessible dans la PWA : `web/guide.html`. Sa version PDF est dans `output/pdf/Guide-PWA-FACTURE-LN-IA.pdf`. Le module spécimen reste séparé : 1 000 HT + 200 TVA = 1 200 MAD, sans addition aux reçus comme indicateur financier.
 
-## Périmètre et limites
-PNG/JPEG mono-page uniquement ; reconnaissance vérifiée sur un scan fictif propre, pas sur les factures du cabinet. Le préremplissage cherche quelques libellés simples ; tout champ non détecté reste vide. Aucun PDF scanné, chatbot, API cloud, calcul réglementaire de la TVA, paiement, rapprochement bancaire ou préparation fiscale. Le rapport est une synthèse d’atelier, pas un bilan comptable. Ne publiez ni le serveur ni les pièces. Exercez-vous sur un nouveau profil de navigateur si vous voulez repartir de zéro sans effacer des remises.
+## Conservation et limites
 
-## Corrections et versionnement local · 8 décembre 2026
+Les documents originaux et préparations sont conservés dans IndexedDB de ce profil et de cette origine ; le registre historique utilise localStorage. Les documents des participants ne sont jamais ajoutés aux fichiers du site. Effacement des données navigateur, changement de profil ou d’origine peut rendre le dossier inaccessible : exporter le ZIP avant. Une V1 de formulaire non validée reste temporaire ; son export ne réactive pas automatiquement le formulaire à la restauration.
 
-Le dossier est versionné avec Git localement. Aucun dépôt distant n'est configuré.
-Les contrôles automatiques se rejouent avec :
+Un stockage de registre endommagé ne doit pas être écrasé : les écritures sont bloquées et le JSON propose `unreadableStorage` pour récupération manuelle. En cas de quota, exporter sans recharger. Restaurer uniquement dans un atelier vide ; contrôle des empreintes, du schéma et des liens. Il n’y a pas de fusion de dossiers.
+
+Limites provisoires : 10 fichiers par dossier, 10 Mio par fichier, 12 pages PDF, 12 mégapixels par image. PDF protégés ou corrompus refusés. OCR page par page, préparation manuelle ; pas de redressement de perspective automatique. Séparer les PDF regroupant plusieurs factures avant import. Devise MAD ; les devises étrangères courantes détectées bloquent la validation, sans conversion. Pas de connexion à une messagerie, surveillance de dossier ni capture caméra intégrée.
+
+Les ressources d’interface sont mises en cache ; PDF/OCR sont conservés à mesure de leur chargement. Le fonctionnement hors connexion complet exige que les ressources nécessaires soient présentes et reste à vérifier sur le poste. Ne pas confondre absence d’Internet et absence du serveur local. L’hébergement HTTPS rend le site accessible au téléphone ; aucune publication n’est effectuée dans cette remise.
+
+## Développement et vérification
+
+Node 24 utilisé. Après récupération du dépôt :
 
 ```powershell
-node tests/core.mjs
-node tests/workflow.mjs
-node tests/sw.mjs
+npm ci
+npm run vendor
+npm test
+npm run test:browser
+npm run build
 ```
 
-Une V1 conservée bloque un nouveau scan et une nouvelle extraction. Validez la V2, ou utilisez « Abandonner le contrôle en cours » et confirmez l'abandon. Exportez auparavant le JSON si vous souhaitez conserver cette V1 ; elle reste provisoire et ne survit pas au rechargement.
+`test:browser` utilise Chrome installé à son emplacement Windows usuel et Python pour un serveur statique temporaire. Il teste du véritable OCR navigateur, les PDF, les dix exemples, la préparation, l’export/reprise et les requêtes réseau. Les tests de logique existants restent distincts. `scripts/examples.py` requiert Pillow et reportlab ; les exemples déjà livrés sont utilisables sans les régénérer.
 
-Les dates impossibles détectées par le préremplissage restent vides, à vérifier. La validation exige une date de facture ou de spécimen valide.
+Le build produit un dossier `dist/site-...` et `dist/PWA-FACTURE-LN-IA-site.zip`, contenant seulement `web/`. Voir `DEPLOIEMENT.md`, `ARCHITECTURE.md` et `RECETTE.md`. Les versions et licences des ressources sont dans `web/vendor/VERSIONS.txt`.
 
-Si le stockage est endommagé, l'interface démarre avec un dossier de travail vide et suspend les écritures pour préserver les données d'origine. L'export JSON contient alors `unreadableStorage`, une copie brute à examiner manuellement. Ce mécanisme ne restaure pas automatiquement le dossier. Utilisez un nouveau profil pour poursuivre après export. En cas d'échec de sauvegarde, exportez également les enregistrements de la session avant de recharger.
-
-Le cache statique est actualisé après chaque réponse réseau réussie. Il sert de repli lorsque le serveur est inaccessible ; les requêtes OCR et de statut restent hors cache. Le fonctionnement dans un navigateur installé doit encore être contrôlé sur le poste de formation.
-
-Le ZIP de remise se trouve dans `dist/` ; il est produit depuis les fichiers commités par `git archive` et exclut l'historique Git et les exports de session.
+Aucun déploiement automatique actif. Historique Git local conservé ; aucun push ni publication exécuté.

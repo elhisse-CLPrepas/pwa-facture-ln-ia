@@ -1,10 +1,10 @@
-const NAME="pwa-facture-ln-ia-v2";
-const FILES=["./","./index.html","./style.css","./app.js","./core.js","./manifest.webmanifest","./icone-192.png","./icone-512.png","./exemples/F-103-scan-fictif.png"];
+const NAME="pwa-facture-ln-ia-v3";
+const FILES=["./","./index.html","./style.css","./app.js","./core.js","./documents.js","./workshop.js","./manifest.webmanifest","./icone-192.png","./icone-512.png","./exemples/F-103-scan-fictif.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("pwa-facture-ln-ia-")&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
  const u=new URL(e.request.url);
- if(e.request.method!=="GET"||u.origin!==self.location.origin||!FILES.some(f=>new URL(f,self.registration.scope).href===u.href))return;
+ if(e.request.method!=="GET"||u.origin!==self.location.origin||!(FILES.some(f=>new URL(f,self.registration.scope).href===u.href)||u.href.startsWith(new URL("./vendor/",self.registration.scope).href)))return;
  e.respondWith((async()=>{
   const cache=await caches.open(NAME);
   try{

@@ -1,0 +1,11 @@
+* text=auto
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wasm binary
+*.gz binary
+*.zip binary
+*.ttf binary
+*.pfb binary
+*.bcmap binary

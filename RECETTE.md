@@ -40,3 +40,26 @@ Environnement : Windows, Node 24.12.0, Python 3.14.5. Les résultats historiques
 Tesseract non détecté : OCR réel non testé pendant cette exécution. Installation PWA, comportement Chrome/Edge réel, impression PDF et physique, isolement de deux profils/origines : non testés. Conserver la liste de répétition manuelle ci-dessus avant projection.
 
 Lots Git : état initial ; validation du stockage et des dates ; protection V1 ; cache hors connexion ; documentation de remise. Aucun push ni publication.
+
+## Atelier 0.2 : nouvelle architecture statique
+
+Exécution du 8 décembre 2026. Les limites historiques sur l’OCR Python décrivent l’ancienne version. L’interface 0.2 utilise PDF.js 6.5.438, Tesseract.js 7.0.0 et son modèle eng distribué localement. Node 24.12.0, Python 3.14.5, Chrome headless 158.0.8127.108.
+
+| Vérification | Résultat et portée |
+|---|---|
+| `npm test` | Réussi : montants/dates/CSV, V1/V2 et stockage simulés, service worker simulé. |
+| `node tests/browser.mjs` | Réussi dans Chrome réel sans fenêtre : import PDF textuel, extraction des champs, contrôle et persistance au rechargement. |
+| OCR d’un PDF scanné | Réellement exécuté dans le navigateur : F-102, HT 500, TVA 100 et TTC 600 ; aucune installation Tesseract Windows nécessaire. |
+| Fichier doublon / invalide | Refus explicites par empreinte/signature. |
+| PDF de deux pages | Navigation page 2, rotation 90 degrés et recadrage 2 %, préparation conservée séparément de l’original. |
+| Export/reprise ZIP | Trois originaux, préparation et registre restaurés dans un contexte navigateur vierge ; total reçu 600 MAD conservé. |
+| Chemins de publication | Import PDF et rendu validés à la racine et sous `/web/` sur serveur local. HTTPS public reste non testé. |
+| Import des dix fichiers | Réussi : huit pièces distinctes reçues, doublon et invalide refusés. |
+| ZIP altéré | Empreinte incorrecte refusée avant ajout de documents ou remplacement du registre. |
+| Affichage mobile simulé | Largeur 390 px sans débordement horizontal ; ne remplace pas un essai S25 physique. |
+| Observation réseau du parcours | Aucune requête externe ni appel `/api/` ; ressources du site sur la même origine. Ce constat couvre le parcours automatisé, pas un audit général. |
+| Guide | PDF de cinq pages rendu et inspecté ; captures issues de l’interface réelle. |
+
+Les dix fichiers synthétiques et les résultats attendus figurent dans `web/exemples/attendus.json`. Le doublon et le fichier invalide doivent être refusés : huit pièces distinctes recevables, pas dix factures à valider. Le modèle de facture à faible contraste n’a pas de promesse de reconnaissance exacte.
+
+Restent non testés : appareil S25 physique, capture intégrée (non implémentée), installation PWA, réseau réel HTTPS GitHub Pages/cPanel, fonctionnement hors connexion complet et impression physique. La séparation de plusieurs factures présentes dans un PDF se fait avant import dans cette version.
