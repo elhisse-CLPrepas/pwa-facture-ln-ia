@@ -63,3 +63,7 @@ Exécution du 8 décembre 2026. Les limites historiques sur l’OCR Python décr
 Les dix fichiers synthétiques et les résultats attendus figurent dans `web/exemples/attendus.json`. Le doublon et le fichier invalide doivent être refusés : huit pièces distinctes recevables, pas dix factures à valider. Le modèle de facture à faible contraste n’a pas de promesse de reconnaissance exacte.
 
 Restent non testés : appareil S25 physique, capture intégrée (non implémentée), installation PWA, réseau réel HTTPS GitHub Pages/cPanel, fonctionnement hors connexion complet et impression physique. La séparation de plusieurs factures présentes dans un PDF se fait avant import dans cette version.
+
+## Identité visuelle · 8 décembre 2026
+
+Logo LN-IA et portrait fournis intégrés à l’en-tête, fichiers originaux conservés dans assets/ et copies publiables dans web/assets/. Chargement des deux images et absence de débordement contrôlés dans Chrome aux largeurs 1280 et 390 px ; captures inspectées. Service worker mis à jour pour conserver ces ressources en cache. Paquet statique régénéré. Aucun test sur téléphone physique ni publication.
