@@ -15,3 +15,11 @@ assert.equal(cents(d.ttc)-(cents(d.ht)+cents(d.tva)),1000);
 assert.equal(cents("1000")+cents("200"),120000);
 assert.match(fmt(60000),/600[,.]00 MAD/);
 console.log("OK – montants, préremplissage, écart, spécimen et CSV");
+
+const {validDate,validDatabase}=await import("../web/core.js");
+assert.equal(validDate("2026-02-31"),false);
+assert.equal(validDate("2024-02-29"),true);
+assert.equal(validDate("2026-02-29"),false);
+assert.equal(draft("Date : 31/02/2026").date,"");
+assert.equal(validDatabase({schemaVersion:1,received:[{}],issued:[]}),false);
+assert.equal(validDatabase({schemaVersion:1,received:[],issued:[]}),true);

@@ -45,3 +45,28 @@ assert.equal(JSON.parse(actual[0][1]).received[0].v2.ttcCentimes,60000);
 assert.match(actual[1][1],/"600\.00"/);assert.match(actual[1][1],/"1200\.00"/);
 globalThis.setTimeout=realTimeout;
 console.log("OK – événements UI simulés : correction V1/V2, doublons, spécimen, synthèse et contenu des exports");
+
+// Rechargement r?el du module avec le dossier sauvegard?.
+await import("../web/app.js?reload");
+assert.match(node("stats").textContent,/600[,.]00 MAD/);
+assert.match(node("stats").textContent,/1.200[,.]00 MAD/);
+const storageKey="lnia-facture-demo-v1";
+const original=saved.get(storageKey);
+saved.set(storageKey,'{"schemaVersion":1,"received":[{}],"issued":[]}');
+await import("../web/app.js?corrupt");
+assert.match(node("notice").textContent,/sauvegarde suspendue/);
+fillIssue();iss.onsubmit(evt);
+assert.equal(saved.get(storageKey),'{"schemaVersion":1,"received":[{}],"issued":[]}');
+node("json").onclick();
+const recovery=JSON.parse(await (await import("node:buffer")).resolveObjectURL(downloads.at(-1).href).text());
+assert.equal(recovery.unreadableStorage,saved.get(storageKey));
+saved.set(storageKey,original);
+await import("../web/app.js?quota");
+localStorage.setItem=()=>{throw Error("Quota");};
+entry.ref="EX-02";fillIssue();iss.onsubmit(evt);
+assert.match(node("notice").textContent,/Stockage indisponible/);
+node("json").onclick();
+const unsaved=JSON.parse(await (await import("node:buffer")).resolveObjectURL(downloads.at(-1).href).text());
+assert.equal(unsaved.issued.length,2);
+assert.equal(saved.get(storageKey),original);
+console.log("OK ? rechargement, stockage corrompu r?cup?rable et quota indisponible");

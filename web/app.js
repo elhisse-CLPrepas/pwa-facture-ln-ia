@@ -1,11 +1,12 @@
-import {cents,fmt,draft,csvCell} from "./core.js";
+import {cents,fmt,draft,csvCell,validDate,validDatabase} from "./core.js";
 const $=id=>document.getElementById(id);
 const rec=$("receive"),issue=$("issue");
 const key="lnia-facture-demo-v1";
 const initial=()=>({schemaVersion:1,received:[],issued:[]});
 let db=initial(),scan,url,raw="",mode="saisie manuelle",frozen=null,busy=false;
 const notice=t=>{$("notice").textContent=t;};
-try{const v=localStorage.getItem(key);if(v){const x=JSON.parse(v);if(x.schemaVersion!==1||!Array.isArray(x.received)||!Array.isArray(x.issued))throw Error();db=x;}}catch{notice("Stockage local illisible ou indisponible. Les exports restent recommandés.");}
+let recovery=null,storageBlocked=false;
+try{const v=localStorage.getItem(key);if(v){recovery=v;const x=JSON.parse(v);if(!validDatabase(x))throw Error();db=x;recovery=null;}}catch{storageBlocked=true;notice("Stockage local illisible ou indisponible : sauvegarde suspendue. Exportez le JSON pour r?cup?rer les donn?es ; utilisez ensuite un nouveau profil.");}
 const clean=s=>String(s??"").trim();
 const snap=f=>Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,clean(v)]));
 const stamp=()=>new Date().toISOString();
@@ -55,6 +56,7 @@ $("freeze").onclick=()=>{
  frozen={fields:d,raw,mode,sourceName:scan?.name??null,at:stamp()};calc();notice("V1 conservée. Vous pouvez corriger et justifier en V2.");
 };
 function save(){
+ if(storageBlocked)return false;
  try{localStorage.setItem(key,JSON.stringify(db));return true;}catch{return false;}
 }
 function current(text){const ok=save();render();notice(text+(ok?"":" Stockage indisponible : exportez maintenant, sans recharger."));}
@@ -63,6 +65,7 @@ rec.onsubmit=e=>{
  e.preventDefault();if(!frozen){notice("Conservez la V1 avant validation.");return;}
  const d=snap(rec);try{
  if(!d.ref||!d.party||!d.evidence||!d.reason)throw Error("Référence, fournisseur, source et motif sont requis.");
+ if(!validDate(d.date)||(d.deadline&&!validDate(d.deadline)))throw Error("Date de facture ou ?ch?ance invalide.");
  const ht=cents(d.ht),tva=cents(d.tva),ttc=cents(d.ttc);
  if(ht+tva!==ttc)throw Error("TTC incohérent : corrigez avant de valider.");
  if(db.received.some(x=>eq(x.v2.ref,d.ref)&&eq(x.v2.party,d.party)))throw Error("Cette facture est déjà enregistrée pour ce fournisseur.");
@@ -76,6 +79,7 @@ issue.onsubmit=e=>{
  e.preventDefault();const d=snap(issue);
  try{if(!d.ref||!d.party||!d.label||d.approval!=="on")throw Error("Renseignez les champs et confirmez le contrôle.");
  if(db.issued.some(x=>eq(x.ref,d.ref)))throw Error("Cette référence de travail a déjà un spécimen.");
+ if(!validDate(d.date))throw Error("Date du sp?cimen invalide.");
  const ht=cents(d.ht),tva=cents(d.tva);
  db.issued.push({...d,id:"DEMO-"+String(db.issued.length+1).padStart(4,"0"),htCentimes:ht,tvaCentimes:tva,ttcCentimes:ht+tva,at:stamp()});issue.reset();renderIssue();current("Spécimen enregistré, aucun envoi.");
  }catch(err){notice(err.message);}
@@ -92,7 +96,7 @@ function render(){
 function download(name,data,type){
  const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
-$("json").onclick=()=>download("LN-IA-dossier-demo.json",JSON.stringify({...db,exportedAt:stamp(),pendingV1:frozen},null,2),"application/json;charset=utf-8");
+$("json").onclick=()=>download("LN-IA-dossier-demo.json",JSON.stringify({...db,exportedAt:stamp(),pendingV1:frozen,...(recovery!==null?{unreadableStorage:recovery}:{})},null,2),"application/json;charset=utf-8");
 $("csv").onclick=()=>{
  const rows=[["Type","Référence","Tiers fictif","Date","TTC MAD","Décision"],...db.received.map(x=>["reçue",x.v2.ref,x.v2.party,x.v2.date,(x.v2.ttcCentimes/100).toFixed(2),x.decision]),...db.issued.map(x=>["spécimen",x.id,x.party,x.date,(x.ttcCentimes/100).toFixed(2),"Non valable"])];
  download("LN-IA-registre-demo.csv","\uFEFF"+rows.map(row=>row.map(csvCell).join(";")).join("\r\n"),"text/csv;charset=utf-8");
